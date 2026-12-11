@@ -487,6 +487,7 @@ window.addEventListener("load", function() {
   const SLEEP_BTN = document.getElementById('sleep_btn');
   const AUTOPLAY_BTN = document.getElementById('autoplay_btn');
   const AUTOPLAY_STATE = document.getElementById('autoplay_state');
+  const FAVORITE_MENU_ITEM = document.getElementById('favorite_menu_item');
   const LITEMODE_STATE = document.getElementById('litemode_state');
   const PLAYBACK_RATE = document.getElementById('playback_rate');
 
@@ -735,6 +736,14 @@ window.addEventListener("load", function() {
     } else {
       SLEEP_TIMER.innerHTML = 'Turn On Sleep Timer';
       SLEEP_BTN.classList.add('inactive');
+    }
+    if (FAVORITE_MENU_ITEM) {
+      localforage.getItem('FAVORITES').then((favorites) => {
+        const isFavorite = Array.isArray(favorites) && favorites.some((track) => {
+          return track.name === CURRENT_TRACK_PATH && track.selected === true;
+        });
+        FAVORITE_MENU_ITEM.textContent = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
+      });
     }
     localforage.getItem('AUTOPLAY')
     .then((AUTOPLAY) => {
@@ -1977,7 +1986,14 @@ window.addEventListener("load", function() {
     }).then((added) => {
       showSnackbar(added ? 'Added to Favorites' : 'Removed from Favorites');
       refreshFavoriteButton();
-      indexingPlaylist(CURRENT_PLAYLIST, false);
+      if (CURRENT_PLAYLIST === 'FAVORITES' && !added) {
+        CURRENT_PLAYLIST = 'DEFAULT';
+        TRACK = GLOBAL_TRACK ? JSON.parse(GLOBAL_TRACK) : TRACK;
+        indexingPlaylist(CURRENT_PLAYLIST, false);
+        processPlaylist(true, 0, false);
+      } else {
+        indexingPlaylist(CURRENT_PLAYLIST, false);
+      }
     }).catch((err) => {
       showSnackbar(err.toString());
     });
@@ -1997,7 +2013,12 @@ window.addEventListener("load", function() {
         lastPlayed: Date.now()
       };
       TRACK_HISTORY = history;
-      return localforage.setItem('TRACK_HISTORY', history);
+      return localforage.setItem('TRACK_HISTORY', history).then(() => {
+        if (!SHUFFLE && (LIBRARY_SORT === 'recent' || LIBRARY_SORT === 'played') &&
+            (CURRENT_PLAYLIST === 'DEFAULT' || CURRENT_PLAYLIST === 'FAVORITES')) {
+          processPlaylist(true, SEQUENCE.length > 0 ? SEQUENCE[SEQUENCE_INDEX] : null, false);
+        }
+      });
     }).catch((err) => {
       console.warn('Unable to save playback history: ' + err.toString());
     });
@@ -3706,8 +3727,12 @@ window.addEventListener("load", function() {
             MENU_MODAL.hide();
             ABOUT_MODAL.show();
           } else if (document.activeElement.tabIndex === 14) {
-            SORT_MODAL.show();
+            CURRENT_SCREEN = 'HOME';
+            MENU_MODAL.hide();
+            toggleFavorite();
           } else if (document.activeElement.tabIndex === 15) {
+            SORT_MODAL.show();
+          } else if (document.activeElement.tabIndex === 16) {
             window.close();
           }
         } else if (CURRENT_SCREEN === 'SORT_MODAL') {
