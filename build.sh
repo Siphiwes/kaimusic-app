@@ -1,25 +1,31 @@
 #!/bin/sh
+set -eu
 
-rm -R ./.v2
-mkdir ./.v2 && cp -R * ./.v2
-cd ./.v2
-rm "./manifest.webmanifest"
-rm "./build.sh"
-rm -R "./screenshot"
-zip -r "./application.zip" *
-cd ../
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BUILD_DIR=$(mktemp -d)
+trap 'rm -rf "$BUILD_DIR"' EXIT HUP INT TERM
 
-rm -R ./.v3
-mkdir ./.v3 && cp -R * ./.v3
-cd ./.v3
-rm "./manifest.webapp"
-rm "./build.sh"
-rm -R "./screenshot"
-zip -r "./applicationV3.zip" *
-cp ./applicationV3.zip ../
-cd ../
+mkdir -p "$BUILD_DIR/v2" "$BUILD_DIR/v3"
 
-cd ./.v2 && cp ./application.zip ../
-cd ../
-rm -R ./.v2
-rm -R ./.v3
+cp -R "$ROOT_DIR"/* "$BUILD_DIR/v2/"
+cp -R "$ROOT_DIR"/* "$BUILD_DIR/v3/"
+
+for variant in v2 v3; do
+  rm -f "$BUILD_DIR/$variant/build.sh"
+  rm -f "$BUILD_DIR/$variant/application.zip"
+  rm -f "$BUILD_DIR/$variant/applicationV3.zip"
+  rm -rf "$BUILD_DIR/$variant/screenshot"
+done
+
+rm -f "$BUILD_DIR/v2/manifest.webmanifest"
+rm -f "$BUILD_DIR/v3/manifest.webapp"
+
+(
+  cd "$BUILD_DIR/v2"
+  zip -qr "$ROOT_DIR/application.zip" .
+)
+
+(
+  cd "$BUILD_DIR/v3"
+  zip -qr "$ROOT_DIR/applicationV3.zip" .
+)
