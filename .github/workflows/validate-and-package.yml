@@ -37,7 +37,7 @@ jobs:
             }
           }
           const html = fs.readFileSync('index.html', 'utf8');
-          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const ids = [...html.matchAll(/id=["']([^"']+)["']/g)].map(match => match[1]);
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
           if (duplicates.length) {
             throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
@@ -46,6 +46,9 @@ jobs:
             if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
           }
           NODE
+
+      - name: Validate build script
+        run: sh -n build.sh
 
       - name: Build KaiOS 2.5 and KaiOS 3 packages
         run: sh build.sh
