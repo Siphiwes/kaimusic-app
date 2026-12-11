@@ -319,3 +319,34 @@ li input[type=range]::-moz-range-track {
   background: #ccc;
   border-radius: 1.3px;
 }
+
+.favorite-toggle {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.favorite-toggle.active {
+  color: #ffd54f;
+}
+.favorite-toggle:focus {
+  outline: 1px solid #ffffff;
+}
+.nav_sort.selected-sort {
+  font-weight: bold;
+}

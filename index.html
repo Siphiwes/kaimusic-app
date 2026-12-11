@@ -44,9 +44,9 @@
 
       <div style="margin:5px 23px 0px 23px;align-items:flex-end;font-weight:bold;">
         <div class="row" style="margin:0px 0px 5px 0px;justify-content:flex-start;">
-          <div style="width:40%;height:78px;background:#ccc;display:flex;flex-direction:column;justify-content:center;align-items: center;">
+          <div style="position:relative;width:40%;height:78px;background:#ccc;display:flex;flex-direction:column;justify-content:center;align-items:center;">
             <img id="album_cover" height="100%" width="100%" style="object-fit:cover;" src="/assets/img/baseline_album_white_48.png" />
-          </div>
+            </div>
           <div style="width:60%;height:78px;padding:0px 0px 0px 5px;justify-content:flex-end;overflow:hidden;">
             <div class="row" style="margin:0 0 2px 0;justify-content:flex-start;">
               <img width="15xp" height="15xp" src="/assets/img/baseline_playlist_play_white_36dp.png"/>
@@ -69,6 +69,7 @@
         <div class="row" style="margin:9px 0px 0px 0px;align-items:flex-end;">
           <img id="repeat_btn" class="inactive" style="padding-right:5px;" width="16px" height="16px" src="/assets/img/baseline_repeat_white_18dp.png"/>
           <img id="shuffle_btn" class="inactive" style="padding-right:5px;" width="16px" height="16px" src="/assets/img/baseline_shuffle_white_18dp.png"/>
+          <button type="button" id="favorite_btn" class="favorite-toggle" aria-label="Add to Favorites">☆</button>
           <img id="equalizer_btn" class="inactive" style="padding-right:5px;" width="16px" height="16px" src="/assets/img/baseline_equalizer_white_18dp.png"/>
           <img id="autoplay_btn" class="inactive" style="padding-right:5px;" width="16px" height="16px" src="/assets/img/baseline_autoplay_white_18dp.png"/>
           <img id="sleep_btn" class="inactive" style="padding-right:5px;" width="16px" height="16px" src="/assets/img/baseline_sleep_white_18dp.png"/>
@@ -146,7 +147,9 @@
             <li id="autoplay_state" class="nav_menu" tabIndex="11">AUTOPLAY_STATE</li>
             <li class="nav_menu" tabIndex="12">Shortcut keys</li>
             <li class="nav_menu" tabIndex="13">Tips & About</li>
-            <li class="nav_menu" tabIndex="14">Kill App</li>
+            <li id="favorite_menu_item" class="nav_menu" tabIndex="14">Add to Favorites</li>
+            <li class="nav_menu" tabIndex="15">Sort Library</li>
+            <li class="nav_menu" tabIndex="16">Kill App</li>
           </ul>
         </div>
       </div>
@@ -159,6 +162,21 @@
         </center>
         <div class="mdl-body">
           <ul id="playlists_ul" class="kui-options text-dark" style="font-size:14px;height:calc(100vh - (58px + 25px))!important;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="sort_modal" class="mdl mdl-fadein kui-option-menu">
+      <div class="mdl-content mdl-slidein">
+        <center>
+          <div class="kui-option-title">Sort Library</div>
+        </center>
+        <div class="mdl-body">
+          <ul id="sort_options_ul" class="kui-options text-dark" style="font-size:14px;height:calc(100vh - (58px + 25px))!important;">
+            <li class="nav_sort" data-sort="name" tabIndex="0">Title (A-Z)</li>
+            <li class="nav_sort" data-sort="recent" tabIndex="1">Most Recent</li>
+            <li class="nav_sort" data-sort="played" tabIndex="2">Most Played</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -559,9 +577,9 @@
     </div>
 
     <div id="offmenu_software_key" class="kui-software-key software-key sr-only">
-      <div id="pm_sk_left" style="width:30%;text-align:left;padding-left:5px;"></div>
-      <div id="pm_sk_center" style="width:40%;text-align:center;">SELECT</div>
-      <div id="pm_sk_right" style="width:30%;text-align:right;padding-right:5px;"></div>
+      <div id="offmenu_sk_left" style="width:30%;text-align:left;padding-left:5px;"></div>
+      <div id="offmenu_sk_center" style="width:40%;text-align:center;">SELECT</div>
+      <div id="offmenu_sk_right" style="width:30%;text-align:right;padding-right:5px;"></div>
     </div>
 
     <div id="pm_software_key" class="kui-software-key software-key sr-only">
