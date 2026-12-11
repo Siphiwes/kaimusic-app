@@ -1,0 +1,61 @@
+name: Validate and package KaiOS app
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate JavaScript, manifests, and required UI elements
+        run: |
+          node --check assets/js/app.js
+          node - <<'NODE'
+          const fs = require('fs');
+          for (const path of ['manifest.webapp', 'manifest.webmanifest']) {
+            const manifest = JSON.parse(fs.readFileSync(path, 'utf8'));
+            if (manifest.categories.includes('utilities')) {
+              throw new Error(path + ' still declares the Utilities category');
+            }
+          }
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) {
+            throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+          }
+          for (const id of ['favorite_btn', 'favorite_menu_item', 'sort_modal', 'sort_options_ul']) {
+            if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
+          }
+          NODE
+
+      - name: Build KaiOS 2.5 and KaiOS 3 packages
+        run: sh build.sh
+
+      - name: Upload installable packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: k-music-kaios-packages
+          path: |
+            application.zip
+            applicationV3.zip
+          if-no-files-found: error
+          retention-days: 14
