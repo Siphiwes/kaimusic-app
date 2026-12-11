@@ -10,8 +10,7 @@
   "display": "fullscreen",
   "start_url": "/index.html",
   "categories": [
-    "entertainment",
-    "utilities"
+    "entertainment"
   ],
   "icons": [
     {
